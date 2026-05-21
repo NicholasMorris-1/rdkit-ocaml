@@ -11,7 +11,16 @@ In the main file we have a minimal example of generating a canonical smiles stri
 
 ## Building the project   
 
-This project relies on a compiled from source RDkit (which I have included as a git submodule). I would recommend using nix and the provided nix-shell to manage dependencies. 
+
+
+This project relies on a compiled from source RDkit (which I have included as a git submodule). Because of the submodule, you need to clone the repo recursively 
+
+``` shell
+git clone --recursive https://github.com/NicholasMorris-1/rdkit-ocaml 
+```
+
+
+I would recommend using nix and the provided nix-shell to manage dependencies. 
 
 Simply install [Nix](https://nixos.org/download/) if you haven't  already, then run form the root directory 
 

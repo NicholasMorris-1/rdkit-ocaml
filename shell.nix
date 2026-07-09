@@ -18,6 +18,7 @@ pkgs.mkShell {
     ocamlPackages.vg
     ocamlPackages.cairo2
     ocamlPackages.yojson
+    ocamlPackages.ocamlgraph
 
 
 

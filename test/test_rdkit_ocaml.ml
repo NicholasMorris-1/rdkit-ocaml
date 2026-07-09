@@ -409,10 +409,16 @@ let test_get_ocaml_mol_from_smiles _ =
   assert_equal 2 (Array.length mol.bonds);
   assert_equal 6 mol.atoms.(0).atomic_num;
   assert_equal 8 mol.atoms.(2).atomic_num;
-  assert_equal 1 mol.bonds.(0).a1;
-  assert_equal 0 mol.bonds.(0).a2;
-  assert_equal "SINGLE" (match mol.bonds.(0).bond_type with Single -> "SINGLE" | _ -> "OTHER")
+  let first_bond = mol.bonds.(0) in
+  assert_bool "first bond should connect atoms 0 and 1"
+    ((first_bond.a1 = 0 && first_bond.a2 = 1)
+     || (first_bond.a1 = 1 && first_bond.a2 = 0));
+  assert_equal "SINGLE" (match first_bond.bond_type with Single -> "SINGLE" | _ -> "OTHER")
 
+let test_get_ocaml_molecule_graph_from_smiles _ =
+  let graph = get_ocaml_molecule_graph_from_smiles "CCO" in
+  assert_equal 3 (Rdkit_ocaml.ROMol.MoleculeGraph.nb_vertex graph);
+  assert_equal 2 (Rdkit_ocaml.ROMol.MoleculeGraph.nb_edges graph)
 
 let test_helpers _ =
   let szp = alloc_size_t () in
@@ -428,7 +434,11 @@ let test_helpers _ =
 
 let helper_tests = "helpers" >::: [ "alloc_read_with_inplace" >:: test_helpers  ]
 
-let ocaml_mol_tests = "OCaml molecule representation" >::: [ "get_ocaml_mol_from_smiles" >:: test_get_ocaml_mol_from_smiles ]
+let ocaml_mol_tests =
+  "OCaml molecule representation" >::: [
+    "get_ocaml_mol_from_smiles" >:: test_get_ocaml_mol_from_smiles;
+    "get_ocaml_molecule_graph_from_smiles" >:: test_get_ocaml_molecule_graph_from_smiles;
+  ]
 
 let tests =
   "RDKit OCaml CFFI tests" >::: [

@@ -143,6 +143,15 @@ let get_ocaml_mol_from_smiles smiles =
   free_ptr mol_pkl;
   mol
 
+let get_ocaml_molecule_graph_from_smiles smiles =
+  let mol_pkl_size_ptr = allocate size_t (Unsigned.Size_t.of_int 0) in
+  let mol_pkl = get_mol smiles mol_pkl_size_ptr "" in
+  let mol_pkl_size = !@ mol_pkl_size_ptr in
+  let mol_json = get_json mol_pkl mol_pkl_size None in
+  let graph = parse_rdkit_json_graph_string mol_json in
+  free_ptr mol_pkl;
+  graph
+
 
 let get_json_from_smiles smiles =
   let mol_pkl_size_ptr = allocate size_t (Unsigned.Size_t.of_int 0) in

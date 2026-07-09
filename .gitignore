@@ -69,7 +69,6 @@ debug/
 out/
 dist/
 bin/
-lib/
 
 # Object files and compiled binaries
 *.obj

@@ -7,6 +7,22 @@ RDKIT_INSTALL="$(pwd)/install/rdkit"
 
 mkdir -p "$RDKIT_BUILD"
 
+# Nix store paths change when nixpkgs updates (e.g. gcc 15.2 -> 15.3), and the
+# old ones get garbage-collected. CMake caches the absolute compiler path, so a
+# stale cache points at a compiler that no longer exists. Detect that and wipe
+# the cache so CMake re-detects the compiler from the current nix-shell.
+CACHE="$RDKIT_BUILD/CMakeCache.txt"
+if [[ -f "$CACHE" ]]; then
+  for var in CMAKE_C_COMPILER CMAKE_CXX_COMPILER; do
+    cached="$(sed -n "s/^${var}:[A-Z]*=//p" "$CACHE")"
+    if [[ -n "$cached" && ! -x "$cached" ]]; then
+      echo "Stale CMake cache ($var=$cached no longer exists); clearing it."
+      rm -rf "$CACHE" "$RDKIT_BUILD/CMakeFiles"
+      break
+    fi
+  done
+fi
+
 cmake -S "$RDKIT_SRC" -B "$RDKIT_BUILD" \
   -DRDK_BUILD_CFFI_LIB=ON \
   -DRDK_BUILD_PYTHON_WRAPPERS=OFF \

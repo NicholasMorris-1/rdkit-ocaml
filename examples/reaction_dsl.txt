@@ -1,0 +1,45 @@
+reaction_dsl.ml — Typed DSL for Chemical Reactions
+=====================================================
+
+Four functional programming idioms demonstrated:
+
+1. Phantom Types
+   -------------
+   type alcohol, type carboxylic_acid, etc. are abstract types with no
+   constructors. The record type 'fg tagged_mol carries the functional-group
+   identity purely in the type parameter — no runtime tag needed.
+
+   esterification.transform requires an (alcohol tagged_mol) as its first
+   argument and a (carboxylic_acid tagged_mol) as its second. Swapping them,
+   or passing an (amine tagged_mol), is a compile-time type error.
+
+2. Reactions as First-Class Values
+   ---------------------------------
+   (alcohol, carboxylic_acid, ester) reaction is a record holding a transform
+   function. Reactions can be passed to List.iter, List.map, or any
+   higher-order function. The alcohol-screening demo does exactly this:
+   a single reaction value is applied across a list of candidates.
+
+3. Result Monad (let*)
+   ----------------------
+   Each pipeline step — as_alcohol, as_carboxylic_acid, transform — returns
+   a Result. Composed with let*, they read like a linear sequence. If any
+   step fails (e.g. acetone has no carboxylic acid group), the rest of the
+   pipeline short-circuits cleanly without exceptions or nested match arms.
+
+4. SMARTS-Based Classification
+   -----------------------------
+   RDKit substructure matching (via query_smiles) verifies a molecule's
+   functional group before any reaction is attempted. The product SMILES is
+   then round-tripped through get_canonical_smiles to validate it via RDKit.
+
+Esterification Note
+-------------------
+An ester is formed from an alcohol and a carboxylic acid (Fischer
+esterification), not from an alcohol and a ketone. A ketone has no -OH group
+and cannot act as an acylating agent. The example demonstrates this: acetone
+(CC(=O)C) is correctly rejected at the as_carboxylic_acid classification step.
+
+Running the Example
+-------------------
+  dune exec ./examples/reaction_dsl.exe

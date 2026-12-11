@@ -34,10 +34,6 @@ pkgs.mkShell {
     libpng
     zlib
 
-    # Python (for RDKit Python bindings)
-    python311
-    python311Packages.numpy
-
     # Optional chemistry / parsing support
     libxml2
 

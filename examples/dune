@@ -1,4 +1,4 @@
 ; examples/dune
 (executables
- (names drawing_molecules substructure_search jsonprinter)
+ (names drawing_molecules substructure_search jsonprinter reaction_dsl)
  (libraries rdkit_ocaml ctypes ctypes-foreign yojson))

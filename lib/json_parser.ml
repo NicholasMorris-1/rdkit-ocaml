@@ -159,7 +159,17 @@ let parse_rdkit_molecule_graph_json (mol_json : Yojson.Basic.t) :
   let aromatic_indices = aromatic_atom_indices mol_json in
   let atoms =
     atoms_json
-    |> List.mapi (romol_atom ~aromatic_indices)
+    |> List.mapi (fun idx atom_json ->
+         let atom_with_defaults =
+           match atom_json with
+           | `Assoc fields when List.length fields = 0 || 
+                               (not (List.exists (fun (name, _) -> 
+                                  List.mem name ["Z"; "atomic_num"; "atomic_number"]) fields)) ->
+               (* Apply defaults for missing atomic number *)
+               `Assoc (("Z", `Int 6) :: fields)
+           | _ -> atom_json
+         in
+         romol_atom ~aromatic_indices idx atom_with_defaults)
     |> Array.of_list
   in
   let graph = R.MoleculeGraph.create () in
@@ -187,16 +197,25 @@ let parse_rdkit_mol_json (json : Yojson.Basic.t) : T.mol =
   let atoms =
     atoms_json
     |> List.mapi (fun id atom_json ->
+           let atom_with_defaults =
+             match atom_json with
+             | `Assoc fields when List.length fields = 0 || 
+                                 (not (List.exists (fun (name, _) -> 
+                                    List.mem name ["Z"; "atomic_num"; "atomic_number"]) fields)) ->
+                 (* Apply defaults for missing atomic number *)
+                 `Assoc (("Z", `Int 6) :: fields)
+             | _ -> atom_json
+           in
            {
              T.id = id;
              atomic_num =
-               int_member [ "Z"; "atomic_num"; "atomic_number" ] atom_json;
+               int_member [ "Z"; "atomic_num"; "atomic_number" ] atom_with_defaults;
              formal_charge =
-               int_member ~default:0 [ "chg"; "formal_charge" ] atom_json;
+               int_member ~default:0 [ "chg"; "formal_charge" ] atom_with_defaults;
              aromatic =
                List.mem id aromatic_atom_indices
-               || bool_member ~default:false [ "aromatic" ] atom_json;
-             hydrogens = int_member ~default:0 [ "impHs"; "num_hydrogens" ] atom_json;
+               || bool_member ~default:false [ "aromatic" ] atom_with_defaults;
+             hydrogens = int_member ~default:0 [ "impHs"; "num_hydrogens" ] atom_with_defaults;
            })
     |> Array.of_list
   in
